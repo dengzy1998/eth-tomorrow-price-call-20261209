@@ -11,8 +11,8 @@ decision (expected hike to 4.25% with dot plot) is the dated
 catalyst acting before the Dec 10 call day; $191M of weekly
 spot-ETF outflows are the aligned flow behind the direction.
 
-Writes the call to /output/entry.txt (grader) and ./entry.txt
-(local check). Stdlib only, deterministic, no network.
+Writes the call to $MAKEFUN_OUTPUT_DIR/entry.txt (grader
+/output). Stdlib only, deterministic, no network.
 """
 
 import os
@@ -43,15 +43,12 @@ def main() -> None:
     assert abs((1467.20 - 0.50 * 224.00) - 1355.20) < 0.005
     assert abs((1467.20 - 1243.20) - 224.00) < 0.005
     data = text.encode("utf-8")
-    try:
-        os.makedirs("/output", exist_ok=True)
-        with open("/output/entry.txt", "wb") as f:
-            f.write(data)
-    except OSError:
-        pass
-    local = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.txt")
-    with open(local, "wb") as f:
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    out_path = os.path.join(out_dir, "entry.txt")
+    with open(out_path, "wb") as f:
         f.write(data)
+    os.chmod(out_path, 0o644)
 
 
 if __name__ == "__main__":
